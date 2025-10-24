@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Form</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #74ABE2, #5563DE);
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    form {
+      background: #fff;
+      border-radius: 15px;
+      padding: 40px 50px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      width: 420px;
+      transition: transform 0.3s ease-in-out;
+    }
+
+    form:hover {
+      transform: scale(1.02);
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: #2c3e50;
+    }
+
+    p {
+      margin: 12px 0;
+      font-size: 14px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: #5563DE;
+      outline: none;
+    }
+
+    input[type="submit"] {
+      background: #5563DE;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 15px;
+      transition: background 0.3s;
+    }
+
+    input[type="submit"]:hover {
+      background: #3946b3;
+    }
+
+    fieldset {
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+    legend {
+      font-weight: bold;
+    }
+
+    /* Popup styling */
+    #popup {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      padding: 15px 20px;
+      border-radius: 10px;
+      display: none;
+      font-size: 14px;
+      animation: fadeIn 1s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+
+    /* Success message */
+    #success {
+      display: none;
+      text-align: center;
+      margin-top: 15px;
+      color: #27ae60;
+      font-weight: 600;
+      animation: fadeIn 0.5s ease-in;
+    }
+  </style>
+</head>
+<body>
+  <form name="paymentForm" id="paymentForm">
+    <h1>Payment Form</h1>
+    <p><small>Required fields are followed by *</small></p>
+
+    <h2>Contact Information</h2>
+    <p>Name * <input type="text" name="name" required></p>
+    <fieldset>
+      <legend>Gender *</legend>
+      <label><input type="radio" name="gender" value="Male" required> Male</label>
+      <label><input type="radio" name="gender" value="Female" required> Female</label>
+    </fieldset>
+    <p>Address <textarea name="address" rows="3"></textarea></p>
+    <p>Email * <input type="email" name="email" required></p>
+    <p>Pincode * <input type="number" name="pincode" required></p>
+
+    <h2>Payment Information</h2>
+    <p>Card Type * 
+      <select name="card_type" required>
+        <option value="">--Select a Card Type--</option>
+        <option value="Visa">Visa</option>
+        <option value="Rupay">Rupay</option>
+        <option value="Mastercard">Mastercard</option>
+      </select>
+    </p>
+    <p>Card Number * <input type="number" name="card_number" required></p>
+    <p>Expiration Date * <input type="month" name="exp_date" required></p>
+    <p>CVV * <input type="password" name="cvv" required></p>
+
+    <input type="submit" value="Pay Now">
+    <div id="success">✅ Payment Information Submitted Successfully!</div>
+  </form>
+
+  <div id="popup">💻 Built by <strong>Manish Yadav</strong></div>
+
+  <script>
+    // Show popup after 20 seconds
+    setTimeout(() => {
+      document.getElementById("popup").style.display = "block";
+    }, 20000);
+
+    // Google Sheets Integration
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbyAeLmCubCc2vQvsZuNd0jhV9SEvTGNfpRu3vPkCeT-yaA90tlQobooLlFIxxeYCIv8/exec';
+    const form = document.forms['paymentForm'];
+    const successMsg = document.getElementById('success');
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+
+      fetch(scriptURL, { method: 'POST', body: new FormData(form) })
+        .then(response => response.text())
+        .then(result => {
+          if (result.includes("Success")) {
+            successMsg.style.display = 'block';
+            form.reset();
+            setTimeout(() => { successMsg.style.display = 'none'; }, 4000);
+          } else {
+            alert("⚠️ Something went wrong: " + result);
+          }
+        })
+        .catch(error => {
+          alert('❌ Error! Please try again.');
+          console.error('Error:', error);
+        });
+    });
+  </script>
+</body>
+</html>
